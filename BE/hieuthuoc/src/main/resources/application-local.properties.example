@@ -1,0 +1,8 @@
+# Sao chép thành application-local.properties (file đó không commit).
+spring.datasource.password=YOUR_DB_PASSWORD
+spring.mail.username=YOUR_GMAIL@gmail.com
+spring.mail.password=YOUR_APP_PASSWORD
+jwt.secret=YOUR_RANDOM_SECRET_MIN_256_BIT_RECOMMENDED
+cloud_name=demo
+api_key=demo
+api_secret=demo

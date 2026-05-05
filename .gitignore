@@ -1,0 +1,7 @@
+BE/hieuthuoc/myapp.log*
+BE/hieuthuoc/target/
+BE/hieuthuoc/bin/**
+BE/hieuthuoc/bin/
+front/node_modules/
+
+BE/hieuthuoc/src/main/resources/application-local.properties

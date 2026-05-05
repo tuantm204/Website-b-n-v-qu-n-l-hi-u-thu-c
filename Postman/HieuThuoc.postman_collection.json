@@ -1,0 +1,1393 @@
+{
+  "info": {
+    "_postman_id": "4a66df00-6bb3-41e0-8667-76d625ad6867",
+    "name": "HieuThuoc - API kiểm thử",
+    "description": "Base: context-path /hieuthuoc. Chạy TC-A01 trước để set jwt.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8888/hieuthuoc"
+    },
+    {
+      "key": "jwt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Auth - Đăng nhập",
+      "item": [
+        {
+          "name": "TC-A01 Đăng nhập thành công (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dangnhap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dangnhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenDangNhap\": \"admin\",\n  \"matKhau\": \"123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Có token JWT', () => pm.expect(j.data).to.be.a('string').and.to.have.lengthOf.at.least(20));",
+                  "pm.collectionVariables.set('jwt', pm.response.json().data);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-A02 Sai mật khẩu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dangnhap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dangnhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenDangNhap\": \"admin\",\n  \"matKhau\": \"sai_mat_khau\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sai mật khẩu trả 401', () => pm.expect(pm.response.code).to.eql(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-A03 Đăng nhập khách hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dangnhap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "dangnhap"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenDangNhap\": \"khachhang1\",\n  \"matKhau\": \"123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Có token JWT', () => pm.expect(j.data).to.be.a('string').and.to.have.lengthOf.at.least(20));",
+                  "pm.collectionVariables.set('jwt', pm.response.json().data);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Thuoc",
+      "item": [
+        {
+          "name": "TC-T01 GET thuốc theo id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/thuoc/get?id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thuoc",
+                "get"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-T02 POST search (phân trang)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/thuoc/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thuoc",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyWord\": \"\",\n  \"currentPage\": 0,\n  \"size\": 10\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-T03 Thuốc bán chạy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/thuoc/get_thuoc_ban_chay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thuoc",
+                "get_thuoc_ban_chay"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPage\": 0,\n  \"size\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-T04 Search có lọc giá",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/thuoc/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thuoc",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"minGiaBan\": 50000,\n  \"maxGiaBan\": 200000,\n  \"currentPage\": 0,\n  \"size\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Danh mục & Loại & NSX & NCC & Đối tượng",
+      "item": [
+        {
+          "name": "TC-DM01 Danh mục list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/danhmucthuoc/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "danhmucthuoc",
+                "list"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DM02 Danh mục + loại",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/danhmucthuoc/get_danh_muc_and_loai_thuoc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "danhmucthuoc",
+                "get_danh_muc_and_loai_thuoc"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-LT01 Loại thuốc list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/loaithuoc/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "loaithuoc",
+                "list"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-NSX01 NSX list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nhasanxuat/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nhasanxuat",
+                "list"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-NCC01 NCC list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nhacungcap/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nhacungcap",
+                "list"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DT01 Đối tượng list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/doituong/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "doituong",
+                "list"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Nguoi dung",
+      "item": [
+        {
+          "name": "TC-ND01 GET user id=1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nguoidung/get?id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nguoidung",
+                "get"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-ND02 List (SearchDTO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nguoidung/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nguoidung",
+                "list"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyWord\": \"\",\n  \"currentPage\": 0,\n  \"size\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Don hang",
+      "item": [
+        {
+          "name": "TC-DH01 GET đơn id=1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donhang/get?id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donhang",
+                "get"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-DH02 List theo trạng thái",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/donhang/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "donhang",
+                "list"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"keyWord\": \"\",\n  \"currentPage\": 0,\n  \"size\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Gio hang",
+      "item": [
+        {
+          "name": "TC-GH01 Giỏ theo nguoiDungId=3",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/giohang/get?nguoiDungId=3",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "giohang",
+                "get"
+              ],
+              "query": [
+                {
+                  "key": "nguoiDungId",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Phieu nhap",
+      "item": [
+        {
+          "name": "TC-PN01 GET phiếu id=1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/phieunhap/get?id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "phieunhap",
+                "get"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-PN02 Search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/phieunhap/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "phieunhap",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyWord\": \"\",\n  \"currentPage\": 0,\n  \"size\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Ton kho",
+      "item": [
+        {
+          "name": "TC-TK01 Search tồn kho",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tonkho/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tonkho",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenThuoc\": \"\",\n  \"soLo\": \"\",\n  \"tenNhaSanXuat\": \"\",\n  \"currentPage\": 0,\n  \"size\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Bao cao",
+      "item": [
+        {
+          "name": "TC-BC01 Doanh thu theo ngày",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/baocao/doanhthutheongay?ngay=2024-01-15",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "baocao",
+                "doanhthutheongay"
+              ],
+              "query": [
+                {
+                  "key": "ngay",
+                  "value": "2024-01-15"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-BC02 Doanh thu theo tháng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/baocao/doanhthutheothang?nam=2024&thang=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "baocao",
+                "doanhthutheothang"
+              ],
+              "query": [
+                {
+                  "key": "nam",
+                  "value": "2024"
+                },
+                {
+                  "key": "thang",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-BC03 Doanh thu theo năm",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/baocao/doanhthutheonam?nam=2024",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "baocao",
+                "doanhthutheonam"
+              ],
+              "query": [
+                {
+                  "key": "nam",
+                  "value": "2024"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-BC04 Thiếu param ngày → 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/baocao/doanhthutheongay",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "baocao",
+                "doanhthutheongay"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Thiếu param', () => pm.expect(pm.response.code).to.eql(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10 Khac",
+      "item": [
+        {
+          "name": "TC-KH01 Tuong tac thuoc (2 hoạt chất)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tuongtacthuoc/get?hoatChat1=Paracetamol&hoatChat2=Ibuprofen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tuongtacthuoc",
+                "get"
+              ],
+              "query": [
+                {
+                  "key": "hoatChat1",
+                  "value": "Paracetamol"
+                },
+                {
+                  "key": "hoatChat2",
+                  "value": "Ibuprofen"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-KH02 Thong bao list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/thongbao/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "thongbao",
+                "list"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPage\": 0,\n  \"size\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-KH03 Danh gia list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/danhgia/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "danhgia",
+                "list"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPage\": 0,\n  \"size\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-KH04 Chuc nang list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/chucnang/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chucnang",
+                "list"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPage\": 0,\n  \"size\": 20\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-KH05 Nhom quyen get",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nhomquyen/get?id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nhomquyen",
+                "get"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-KH05b Nhom quyen list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/nhomquyen/list",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "nhomquyen",
+                "list"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPage\": 0,\n  \"size\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-KH06 Lich su hoat dong",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/lichsuhoatdong/search",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lichsuhoatdong",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keyWord\": \"\",\n  \"currentPage\": 0,\n  \"size\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 2xx', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const j = pm.response.json();",
+                  "pm.test('ResponseDTO có status', function () { pm.expect(j).to.have.property('status'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
